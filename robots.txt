@@ -1,0 +1,6 @@
+# Waypost — waypostsd.org
+User-agent: *
+Allow: /
+
+# Pages still being finalized are marked noindex in their <head>.
+Sitemap: https://waypostsd.org/sitemap.xml

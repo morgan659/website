@@ -1,0 +1,60 @@
+# ---------------------------------------------------------------
+# Waypost — Apache config for DreamHost shared hosting.
+# Upload alongside index.html in the site's web directory.
+# ---------------------------------------------------------------
+
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+# ---- Force HTTPS ----
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+</IfModule>
+
+# ---- Compression ----
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml \
+    application/javascript application/json application/xml image/svg+xml \
+    font/otf font/woff2 application/x-font-opentype
+</IfModule>
+
+# ---- Caching: assets forever, HTML briefly ----
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 hour"
+  ExpiresByType text/html "access plus 1 hour"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType font/otf "access plus 1 year"
+  ExpiresByType application/x-font-opentype "access plus 1 year"
+</IfModule>
+<IfModule mod_headers.c>
+  <FilesMatch "\.(css|js|jpg|jpeg|png|webp|otf|woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "public, max-age=3600"
+  </FilesMatch>
+
+  # ---- Safety & privacy headers ----
+  # no-referrer means other sites never learn a visitor came from here.
+  Header always set Referrer-Policy "no-referrer"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+</IfModule>
+
+# ---- MIME types (in case the host is missing them) ----
+<IfModule mod_mime.c>
+  AddType image/webp .webp
+  AddType font/otf .otf
+  AddType application/json .json
+</IfModule>
+
+# ---- Never serve the build folder ----
+RedirectMatch 404 ^/_build/
